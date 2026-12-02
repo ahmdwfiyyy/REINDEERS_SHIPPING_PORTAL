@@ -1,0 +1,8 @@
+__pycache__
+.venv
+data
+tests
+.pytest_cache
+# Keep real rate cards out of the image; the made-up sample card is the only one included
+*.xlsx
+!sample/sample-rate-card.xlsx

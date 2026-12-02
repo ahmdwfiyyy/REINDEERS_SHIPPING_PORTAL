@@ -1,0 +1,26 @@
+name: reindeers
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Values come from a local ".env" file (see env.example)
+      - SECRET_KEY=${SECRET_KEY:-change-me}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+      - ADMIN_FULL_NAME=${ADMIN_FULL_NAME:-Administrator}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/portal.db}
+    volumes:
+      # Accounts, quote history and rate card versions live here, so they survive restarts
+      - ./backend/data:/app/data
+    # On first start the database is filled from the made-up sample card built into the image
+    # (backend/sample). Upload your own card under Rate Cards once you are signed in.
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
