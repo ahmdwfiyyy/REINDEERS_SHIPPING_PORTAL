@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { RatesInfo, Session } from "./api";
-import { api, fmtDate, readSession } from "./api";
+import { api, fmtDate, postJson, readSession } from "./api";
 import Calculator from "./Calculator";
 import Landing from "./Landing";
 import LoginPage, { ChangePasswordModal } from "./LoginPage";
@@ -112,6 +112,14 @@ export default function App() {
   const [ratesVersion, setRatesVersion] = useState(0);
   const [info, setInfo] = useState<RatesInfo | null>(null);
   const [changingPassword, setChangingPassword] = useState(false);
+  const [demoEnabled, setDemoEnabled] = useState(false);
+
+  // Offer "Try the demo" only on sites that have it switched on (DEMO_MODE on the server)
+  useEffect(() => {
+    api<{ enabled: boolean }>("/api/demo")
+      .then((d) => setDemoEnabled(d.enabled))
+      .catch(() => setDemoEnabled(false));
+  }, []);
 
   const signIn = (token: string) => {
     localStorage.setItem("token", token);
@@ -146,10 +154,13 @@ export default function App() {
   }, [ratesVersion, loggedIn]);
 
   if (!session) {
+    const tryDemo = demoEnabled
+      ? async () => signIn((await postJson<{ token: string }>("/api/demo-login", {})).token)
+      : undefined;
     return screen === "landing" ? (
-      <Landing onSignIn={() => setScreen("login")} />
+      <Landing onSignIn={() => setScreen("login")} onDemo={tryDemo} />
     ) : (
-      <LoginPage onSignIn={signIn} onBack={() => setScreen("landing")} notice={loginNotice} />
+      <LoginPage onSignIn={signIn} onBack={() => setScreen("landing")} notice={loginNotice} onDemo={tryDemo} />
     );
   }
 

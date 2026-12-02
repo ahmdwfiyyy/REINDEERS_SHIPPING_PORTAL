@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode, SelectHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
+import { errorText } from "./api";
 import logo from "./assets/reindeers-logo.webp";
 
 // ---------------------------------------------------------------------------
@@ -95,6 +96,36 @@ export const AlertIcon = (p: IconProps) => (
 // ---------------------------------------------------------------------------
 export function Spinner({ className = "border-white/40 border-t-white" }: { className?: string }) {
   return <span className={`h-4 w-4 animate-spin rounded-full border-2 ${className}`} />;
+}
+
+/** "Try the demo": signs in to the shared demo account, with its own busy and error states. */
+export function DemoButton({ onDemo, variant = "primary", className = "" }: { onDemo: () => Promise<void>; variant?: "primary" | "secondary"; className?: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const start = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await onDemo();
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
+    }
+  };
+  const primary = variant === "primary";
+  return (
+    <div className={className}>
+      <button type="button" onClick={start} disabled={busy} className={`${primary ? primaryBtn : `${secondaryBtn} h-12`} w-full`}>
+        {busy && <Spinner className={primary ? undefined : "border-ink/25 border-t-ink"} />}
+        {busy ? "Opening the demo..." : "Try the demo"}
+      </button>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export function FieldLabel({ children }: { children: ReactNode }) {

@@ -12,6 +12,7 @@ services:
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
       - ADMIN_FULL_NAME=${ADMIN_FULL_NAME:-Administrator}
       - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/portal.db}
+      - DEMO_MODE=${DEMO_MODE:-false}
     volumes:
       # Accounts, quote history and rate card versions live here, so they survive restarts
       - ./backend/data:/app/data

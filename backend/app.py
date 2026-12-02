@@ -110,6 +110,27 @@ def login(body: LoginRequest, db: Session = Depends(get_db)):
     return {"token": create_token(user), "user": user_to_dict(user), "expires_in_hours": TOKEN_HOURS}
 
 
+@app.get("/api/demo")
+def demo_info():
+    """Tells the sign-in pages whether to offer "Try the demo"."""
+    return {"enabled": store.demo_enabled()}
+
+
+@app.post("/api/demo-login")
+def demo_login(db: Session = Depends(get_db)):
+    if not store.demo_enabled():
+        raise HTTPException(status_code=404, detail="The demo is not available on this site")
+    user = db.scalar(select(User).where(User.username == store.DEMO_USERNAME))
+    # Only ever a staff account, even if someone renamed an admin to "demo"
+    if user is None or not user.is_active or user.role != "staff":
+        raise HTTPException(status_code=403, detail="The demo account is not available right now")
+
+    user.last_login_at = utcnow()
+    log_activity(db, user.username, "login", "Demo sign-in")
+    db.commit()
+    return {"token": create_token(user), "user": user_to_dict(user), "expires_in_hours": TOKEN_HOURS}
+
+
 @app.get("/api/me")
 def me(user: User = Depends(current_user)):
     return user_to_dict(user)
@@ -117,6 +138,8 @@ def me(user: User = Depends(current_user)):
 
 @app.post("/api/me/password")
 def change_password(body: ChangePasswordRequest, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if user.username == store.DEMO_USERNAME and store.demo_enabled():
+        raise HTTPException(status_code=403, detail="The demo account's password can't be changed")
     if not verify_password(body.current_password, user.password_hash):
         raise HTTPException(status_code=400, detail="Your current password is incorrect")
     check_password_rules(body.new_password)

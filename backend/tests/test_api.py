@@ -189,3 +189,40 @@ def test_fuel_out_of_range_rejected(client, staff_headers):
     for bad in [{"DHL": -1}, {"DHL": 150}, {"XYZ": 5}]:
         res = client.post("/api/calculate", headers=staff_headers, json={**SHIPMENT, "fuel": bad})
         assert res.status_code == 422, bad
+
+
+# ----------------------------------------------------------------- demo sign-in
+def test_demo_is_off_by_default(client):
+    assert client.get("/api/demo").json() == {"enabled": False}
+    assert client.post("/api/demo-login").status_code == 404
+
+
+def test_demo_login_gives_a_staff_session(client, monkeypatch):
+    import store
+
+    monkeypatch.setenv("DEMO_MODE", "true")
+    store.bootstrap()  # creates the demo account, as on start-up
+    assert client.get("/api/demo").json() == {"enabled": True}
+
+    res = client.post("/api/demo-login")
+    assert res.status_code == 200, res.text
+    headers = {"Authorization": f"Bearer {res.json()['token']}"}
+    assert client.get("/api/me", headers=headers).json()["role"] == "staff"
+    assert client.post("/api/calculate", headers=headers, json=SHIPMENT).status_code == 200
+    assert client.get("/api/admin/users", headers=headers).status_code == 403
+
+    # One visitor can't lock the next one out
+    res = client.post("/api/me/password", headers=headers,
+                      json={"current_password": "x", "new_password": "something-new-1"})
+    assert res.status_code == 403
+
+
+def test_demo_login_refused_when_account_deactivated(client, admin_headers, monkeypatch):
+    import store
+
+    monkeypatch.setenv("DEMO_MODE", "true")
+    store.bootstrap()
+    demo = next(u for u in client.get("/api/admin/users", headers=admin_headers).json()["users"] if u["username"] == "demo")
+    client.patch(f"/api/admin/users/{demo['id']}", headers=admin_headers, json={"is_active": False})
+    assert client.post("/api/demo-login").status_code == 403
+    client.patch(f"/api/admin/users/{demo['id']}", headers=admin_headers, json={"is_active": True})

@@ -28,6 +28,8 @@ docker compose up --build
 
 Open http://localhost and sign in with the admin account from `.env` (`admin` / `admin123` if there is no `.env`). On first start the app loads a sample rate card with made-up prices ([backend/sample](backend/sample)), so you can compare rates straight away. Accounts and quote history are kept in `backend/data/`.
 
+To let visitors try the app without an account, set `DEMO_MODE=true` in `.env` (or in your host's environment variables). The landing and sign-in pages then show a **Try the demo** button that signs in to a staff account called `demo`.
+
 ## How prices are calculated
 
 Each box is charged at whichever is greater, its actual weight or its volumetric weight (CBM × 200). The service's price for the total chargeable weight comes from its weight-break table, or from its per-kg rate for heavier shipments. The carrier's fuel surcharge is then added on top.

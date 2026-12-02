@@ -1,5 +1,5 @@
 import logo from "./assets/reindeers-logo.webp";
-import { Brand, primaryBtn, secondaryBtn } from "./Ui";
+import { Brand, DemoButton, primaryBtn, secondaryBtn } from "./Ui";
 
 // ---------------------------------------------------------------------------
 // Landing page (public - shown before sign in)
@@ -70,7 +70,7 @@ function SampleLabel() {
   );
 }
 
-export default function Landing({ onSignIn }: { onSignIn: () => void }) {
+export default function Landing({ onSignIn, onDemo }: { onSignIn: () => void; onDemo?: () => Promise<void> }) {
   return (
     <div className="min-h-screen bg-white text-ink">
       {/* ---------- Navigation + hero ---------- */}
@@ -92,14 +92,26 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
                 Enter the destination and box sizes. Reindeers prices every DHL, FedEx and UPS service from your rate card and
                 lists them cheapest first.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <button type="button" onClick={onSignIn} className={primaryBtn}>
-                  Sign in to compare rates
-                </button>
-                <a href="#how" className={`${secondaryBtn} h-12`}>
-                  How it works
-                </a>
-              </div>
+              {onDemo ? (
+                <>
+                  <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-start">
+                    <DemoButton onDemo={onDemo} />
+                    <button type="button" onClick={onSignIn} className={`${secondaryBtn} h-12`}>
+                      Sign in
+                    </button>
+                  </div>
+                  <p className="mt-3 text-sm text-slate-600">No account needed. The demo uses a staff account and made-up prices.</p>
+                </>
+              ) : (
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <button type="button" onClick={onSignIn} className={primaryBtn}>
+                    Sign in to compare rates
+                  </button>
+                  <a href="#how" className={`${secondaryBtn} h-12`}>
+                    How it works
+                  </a>
+                </div>
+              )}
             </div>
 
             <SampleLabel />
@@ -143,11 +155,17 @@ export default function Landing({ onSignIn }: { onSignIn: () => void }) {
         <div className="mx-auto flex max-w-[1180px] flex-col gap-6 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="font-wide text-3xl font-extrabold tracking-[-0.025em]">Shipping something today?</h2>
-            <p className="mt-2 text-slate-300">Sign in and compare every courier for your next parcel.</p>
+            <p className="mt-2 text-slate-300">
+              {onDemo ? "Try the demo and compare every courier for a sample parcel." : "Sign in and compare every courier for your next parcel."}
+            </p>
           </div>
-          <button type="button" onClick={onSignIn} className={`${primaryBtn} shrink-0`}>
-            Sign in
-          </button>
+          {onDemo ? (
+            <DemoButton onDemo={onDemo} className="shrink-0 [&_[role=alert]]:text-red-300" />
+          ) : (
+            <button type="button" onClick={onSignIn} className={`${primaryBtn} shrink-0`}>
+              Sign in
+            </button>
+          )}
         </div>
       </section>
 

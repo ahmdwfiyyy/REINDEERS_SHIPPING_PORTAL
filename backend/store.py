@@ -1,6 +1,7 @@
 """Shared helpers: settings, the active rate card and first-run setup."""
 import json
 import os
+import secrets
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -22,6 +23,27 @@ DEFAULT_SETTINGS = {
 # Imported when the database has no rate card yet. Defaults to the made-up sample card,
 # so a fresh install has data to show; point SEED_RATE_CARD at your own workbook instead.
 SEED_FILE = os.getenv("SEED_RATE_CARD", os.path.join(BASE_DIR, "sample", "sample-rate-card.xlsx"))
+
+
+# ----------------------------------------------------------------- demo account
+# With DEMO_MODE on, visitors can try the portal with one click ("Try the demo"), signed in as a
+# staff account. Its password is random and never shown: the demo sign-in endpoint is the way in.
+DEMO_USERNAME = "demo"
+
+
+def demo_enabled() -> bool:
+    return os.getenv("DEMO_MODE", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def ensure_demo_user(db: Session) -> None:
+    if demo_enabled() and db.scalar(select(User).where(User.username == DEMO_USERNAME)) is None:
+        db.add(User(
+            username=DEMO_USERNAME,
+            full_name="Demo visitor",
+            password_hash=hash_password(secrets.token_urlsafe(32)),
+            role="staff",
+        ))
+        log_activity(db, "system", "user_created", "Demo account created")
 
 
 # ----------------------------------------------------------------- settings
@@ -81,6 +103,9 @@ def bootstrap() -> None:
                 role="admin",
             ))
             log_activity(db, "system", "user_created", f"First admin account '{username}' created")
+            db.flush()  # the admin is the first account; the demo account (if any) comes after it
+
+        ensure_demo_user(db)
 
         if db.scalar(select(RateCard.id).limit(1)) is None and os.path.isfile(SEED_FILE):
             with open(SEED_FILE, "rb") as f:

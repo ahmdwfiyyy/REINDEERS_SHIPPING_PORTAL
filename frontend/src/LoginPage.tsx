@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { errorText, postJson } from "./api";
-import { Banner, Brand, Field, Modal, Spinner, inputCls, panel, primaryBtn } from "./Ui";
+import { Banner, Brand, DemoButton, Field, Modal, Spinner, inputCls, panel, primaryBtn } from "./Ui";
 import type { Notice } from "./Ui";
 
 // ---------------------------------------------------------------------------
@@ -11,10 +11,12 @@ export default function LoginPage({
   onSignIn,
   onBack,
   notice,
+  onDemo,
 }: {
   onSignIn: (token: string) => void;
   onBack: () => void;
   notice: Notice;
+  onDemo?: () => Promise<void>;
 }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -95,6 +97,13 @@ export default function LoginPage({
               )}
             </button>
           </form>
+
+          {onDemo && (
+            <div className="border-t border-line-soft px-6 py-5">
+              <p className="mb-3 text-sm text-slate-600">Just looking around? Try it without an account.</p>
+              <DemoButton onDemo={onDemo} variant="secondary" />
+            </div>
+          )}
         </section>
 
         <div className="mt-5 text-center text-sm text-slate-600">
