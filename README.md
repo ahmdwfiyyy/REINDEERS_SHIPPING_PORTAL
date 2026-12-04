@@ -30,6 +30,10 @@ Open http://localhost and sign in with the admin account from `.env` (`admin` / 
 
 To let visitors try the app without an account, set `DEMO_MODE=true` in `.env` (or in your host's environment variables). The landing and sign-in pages then show a **Try the demo** button that signs in to a staff account called `demo`.
 
+## Deploy
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) to put the portal online with Vercel and a free PostgreSQL database.
+
 ## How prices are calculated
 
 Each box is charged at whichever is greater, its actual weight or its volumetric weight (CBM × 200). The service's price for the total chargeable weight comes from its weight-break table, or from its per-kg rate for heavier shipments. The carrier's fuel surcharge is then added on top.
