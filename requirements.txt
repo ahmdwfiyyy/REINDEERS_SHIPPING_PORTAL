@@ -1,2 +1,14 @@
-# Python packages for the Vercel serverless function (api/index.py). Same as the backend's.
--r backend/requirements.txt
+# Python packages for the Vercel serverless function (api/index.py).
+# Vercel cannot follow "-r" includes, so this repeats backend/requirements.txt: keep the two the same.
+fastapi
+uvicorn
+pandas
+openpyxl
+xlrd
+pydantic
+python-multipart
+pyjwt
+passlib[bcrypt]
+bcrypt==4.0.1
+sqlalchemy
+psycopg[binary]
