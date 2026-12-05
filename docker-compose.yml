@@ -20,7 +20,10 @@ services:
     # (backend/sample). Upload your own card under Rate Cards once you are signed in.
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        - DEMO_MODE=${DEMO_MODE:-false}
     ports:
       - "80:80"
     depends_on:

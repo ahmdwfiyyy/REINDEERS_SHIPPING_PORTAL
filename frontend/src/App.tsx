@@ -112,14 +112,14 @@ export default function App() {
   const [ratesVersion, setRatesVersion] = useState(0);
   const [info, setInfo] = useState<RatesInfo | null>(null);
   const [changingPassword, setChangingPassword] = useState(false);
-  const [demoEnabled, setDemoEnabled] = useState(false);
+  const demoEnabled = __DEMO_MODE__; // set when the site is built, so the button shows at once
 
-  // Offer "Try the demo" only on sites that have it switched on (DEMO_MODE on the server)
+  // Wake the backend while a visitor reads the landing page, so "Try the demo" is quick to respond.
+  // After a quiet period the server takes a few seconds to start; nothing waits for this request.
+  const signedIn = session !== null;
   useEffect(() => {
-    api<{ enabled: boolean }>("/api/demo")
-      .then((d) => setDemoEnabled(d.enabled))
-      .catch(() => setDemoEnabled(false));
-  }, []);
+    if (demoEnabled && !signedIn) fetch("/api/demo").catch(() => undefined);
+  }, [demoEnabled, signedIn]);
 
   const signIn = (token: string) => {
     localStorage.setItem("token", token);

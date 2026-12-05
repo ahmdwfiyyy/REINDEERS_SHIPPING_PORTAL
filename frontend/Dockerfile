@@ -3,6 +3,8 @@ FROM node:20-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
+# Baked into the page at build time: shows the "Try the demo" button (see vite.config.ts)
+ARG DEMO_MODE=false
 COPY . .
 RUN npm run typecheck && npm run build
 
